@@ -9,8 +9,8 @@ import * as Yup from 'yup';
 import { login } from '../../store/authSlice';
 
 const LoginSchema = Yup.object().shape({
-    email: Yup.string().email('Invalid email').required('Required'),
-    name: Yup.string().min(2, 'Too Short!').required('Required'),
+    identifier: Yup.string().required('Required'),
+    password: Yup.string().required('Required'),
 });
 
 export default function LoginScreen() {
@@ -19,14 +19,15 @@ export default function LoginScreen() {
 
     return (
         <ThemedView style={styles.container}>
-            <ThemedText type="title" style={styles.title}>Welcome to EduSeek</ThemedText>
+            <ThemedText type="title" style={styles.title}>Welcome to LevelUp</ThemedText>
             <Formik
-                initialValues={{ email: '', name: '' }}
+                initialValues={{ identifier: '', password: '' }}
                 validationSchema={LoginSchema}
                 onSubmit={(values) => {
                     // Mock API call
                     setTimeout(() => {
-                        dispatch(login(values));
+                        // For mock purposes, we use the identifier as the name and email
+                        dispatch(login({ name: values.identifier, email: values.identifier }));
                         router.replace('/(tabs)');
                     }, 1000);
                 }}
@@ -35,28 +36,28 @@ export default function LoginScreen() {
                     <View style={styles.form}>
                         <TextInput
                             style={styles.input}
-                            placeholder="Name"
+                            placeholder="Email or Username"
                             placeholderTextColor="#888"
-                            onChangeText={handleChange('name')}
-                            onBlur={handleBlur('name')}
-                            value={values.name}
+                            onChangeText={handleChange('identifier')}
+                            onBlur={handleBlur('identifier')}
+                            value={values.identifier}
+                            autoCapitalize="none"
                         />
-                        {errors.name && touched.name ? (
-                            <Text style={styles.error}>{errors.name}</Text>
+                        {errors.identifier && touched.identifier ? (
+                            <Text style={styles.error}>{errors.identifier}</Text>
                         ) : null}
 
                         <TextInput
                             style={styles.input}
-                            placeholder="Email"
+                            placeholder="Password"
                             placeholderTextColor="#888"
-                            onChangeText={handleChange('email')}
-                            onBlur={handleBlur('email')}
-                            value={values.email}
-                            keyboardType="email-address"
-                            autoCapitalize="none"
+                            onChangeText={handleChange('password')}
+                            onBlur={handleBlur('password')}
+                            value={values.password}
+                            secureTextEntry
                         />
-                        {errors.email && touched.email ? (
-                            <Text style={styles.error}>{errors.email}</Text>
+                        {errors.password && touched.password ? (
+                            <Text style={styles.error}>{errors.password}</Text>
                         ) : null}
 
                         <TouchableOpacity style={styles.button} onPress={() => handleSubmit()}>
