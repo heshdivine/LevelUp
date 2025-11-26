@@ -1,9 +1,10 @@
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import axios from 'axios';
 import { Link, useRouter } from 'expo-router';
 import { Formik } from 'formik';
 import React from 'react';
-import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useDispatch } from 'react-redux';
 import * as Yup from 'yup';
 import { login } from '../../store/authSlice';
@@ -23,13 +24,20 @@ export default function LoginScreen() {
             <Formik
                 initialValues={{ identifier: '', password: '' }}
                 validationSchema={LoginSchema}
-                onSubmit={(values) => {
-                    // Mock API call
-                    setTimeout(() => {
-                        // For mock purposes, we use the identifier as the name and email
-                        dispatch(login({ name: values.identifier, email: values.identifier }));
+                onSubmit={async (values) => {
+                    try {
+                        const response = await axios.post('https://dummyjson.com/auth/login', {
+                            username: values.identifier,
+                            password: values.password,
+                        });
+
+                        const { firstName, email, image } = response.data;
+                        dispatch(login({ name: firstName, email: email }));
                         router.replace('/(tabs)');
-                    }, 1000);
+                    } catch (error: any) {
+                        console.error(error);
+                        Alert.alert('Login Failed', error.response?.data?.message || 'Invalid credentials');
+                    }
                 }}
             >
                 {({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (

@@ -1,17 +1,17 @@
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import axios from 'axios';
 import { Link, useRouter } from 'expo-router';
 import { Formik } from 'formik';
-import React from 'react';
-import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useDispatch } from 'react-redux';
 import * as Yup from 'yup';
 import { login } from '../../store/authSlice';
 
 const RegisterSchema = Yup.object().shape({
-    name: Yup.string().min(2, 'Too Short!').required('Required'),
+    name: Yup.string().required('Required'),
     email: Yup.string().email('Invalid email').required('Required'),
-    password: Yup.string().min(6, 'Too Short!').required('Required'),
+    password: Yup.string().required('Required'),
 });
 
 export default function RegisterScreen() {
@@ -24,12 +24,21 @@ export default function RegisterScreen() {
             <Formik
                 initialValues={{ name: '', email: '', password: '' }}
                 validationSchema={RegisterSchema}
-                onSubmit={(values) => {
-                    // Mock API call
-                    setTimeout(() => {
-                        dispatch(login({ name: values.name, email: values.email }));
+                onSubmit={async (values) => {
+                    try {
+                        const response = await axios.post('https://dummyjson.com/users/add', {
+                            firstName: values.name,
+                            email: values.email,
+                            password: values.password,
+                        });
+
+                        const { firstName, email } = response.data;
+                        dispatch(login({ name: firstName, email: email }));
                         router.replace('/(tabs)');
-                    }, 1000);
+                    } catch (error: any) {
+                        console.error(error);
+                        Alert.alert('Registration Failed', error.response?.data?.message || 'Something went wrong');
+                    }
                 }}
             >
                 {({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
