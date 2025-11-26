@@ -1,5 +1,6 @@
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import axios from 'axios';
 import { Link, useRouter } from 'expo-router';
 import { Formik } from 'formik';
 import React from 'react';
@@ -20,16 +21,26 @@ export default function LoginScreen() {
     return (
         <ThemedView style={styles.container}>
             <ThemedText type="title" style={styles.title}>Welcome to LevelUp</ThemedText>
+            <ThemedText style={{ textAlign: 'center', marginBottom: 20, color: '#888' }}>
+                Use username: 'emilys', password: 'emilyspass'
+            </ThemedText>
             <Formik
                 initialValues={{ identifier: '', password: '' }}
                 validationSchema={LoginSchema}
-                onSubmit={(values) => {
-                    // Mock API call
-                    setTimeout(() => {
-                        // For mock purposes, we use the identifier as the name and email
-                        dispatch(login({ name: values.identifier, email: values.identifier }));
+                onSubmit={async (values, { setSubmitting, setErrors }) => {
+                    try {
+                        const response = await axios.post('https://dummyjson.com/auth/login', {
+                            username: values.identifier,
+                            password: values.password,
+                        });
+                        dispatch(login({ name: response.data.firstName + ' ' + response.data.lastName, email: response.data.email }));
                         router.replace('/(tabs)');
-                    }, 1000);
+                    } catch (error: any) {
+                        console.error('Login error:', error);
+                        setErrors({ identifier: 'Invalid credentials or API error' });
+                    } finally {
+                        setSubmitting(false);
+                    }
                 }}
             >
                 {({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (

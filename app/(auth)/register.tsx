@@ -1,5 +1,6 @@
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import axios from 'axios';
 import { Link, useRouter } from 'expo-router';
 import { Formik } from 'formik';
 import React from 'react';
@@ -24,12 +25,26 @@ export default function RegisterScreen() {
             <Formik
                 initialValues={{ name: '', email: '', password: '' }}
                 validationSchema={RegisterSchema}
-                onSubmit={(values) => {
-                    // Mock API call
-                    setTimeout(() => {
+                onSubmit={async (values, { setSubmitting, setErrors }) => {
+                    try {
+                        // DummyJSON add user endpoint
+                        const response = await axios.post('https://dummyjson.com/users/add', {
+                            firstName: values.name.split(' ')[0],
+                            lastName: values.name.split(' ')[1] || '',
+                            email: values.email,
+                            password: values.password,
+                            age: 25, // Required field for dummyjson
+                        });
+                        // Note: DummyJSON returns the created user but it's not actually saved in their DB for login.
+                        // We simulate login success here.
                         dispatch(login({ name: values.name, email: values.email }));
                         router.replace('/(tabs)');
-                    }, 1000);
+                    } catch (error: any) {
+                        console.error('Register error:', error);
+                        setErrors({ email: 'Registration failed or API error' });
+                    } finally {
+                        setSubmitting(false);
+                    }
                 }}
             >
                 {({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
