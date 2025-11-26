@@ -1,5 +1,6 @@
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { useThemeColor } from '@/hooks/use-theme-color';
 import { useRouter } from 'expo-router';
 import { FlatList, Image, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { useSelector } from 'react-redux';
@@ -10,9 +11,12 @@ export default function FavouritesScreen() {
     const favourites = useSelector((state: RootState) => state.favourites.items);
     const router = useRouter();
 
+    const cardBackgroundColor = useThemeColor({}, 'background');
+    const iconColor = useThemeColor({}, 'icon');
+
     const renderItem = ({ item }: { item: Book }) => (
         <TouchableOpacity
-            style={styles.card}
+            style={[styles.card, { backgroundColor: cardBackgroundColor, borderColor: iconColor, borderWidth: 0.5 }]}
             onPress={() => router.push(`/details/${item.key.replace('/works/', '')}`)}
         >
             {item.cover_i ? (
@@ -21,7 +25,7 @@ export default function FavouritesScreen() {
                     style={styles.cover}
                 />
             ) : (
-                <View style={[styles.cover, styles.placeholderCover]}>
+                <View style={[styles.cover, styles.placeholderCover, { backgroundColor: iconColor }]}>
                     <ThemedText>No Image</ThemedText>
                 </View>
             )}
@@ -63,14 +67,12 @@ const styles = StyleSheet.create({
     emptyText: {
         textAlign: 'center',
         marginTop: 50,
-        color: '#888',
     },
     list: {
         padding: 16,
     },
     card: {
         flexDirection: 'row',
-        backgroundColor: '#fff',
         marginBottom: 16,
         borderRadius: 8,
         overflow: 'hidden',
@@ -86,7 +88,6 @@ const styles = StyleSheet.create({
         resizeMode: 'cover',
     },
     placeholderCover: {
-        backgroundColor: '#ccc',
         justifyContent: 'center',
         alignItems: 'center',
     },
@@ -97,7 +98,6 @@ const styles = StyleSheet.create({
     },
     author: {
         fontSize: 14,
-        color: '#666',
         marginBottom: 4,
     },
 });

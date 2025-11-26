@@ -14,10 +14,7 @@ export const unstable_settings = {
 };
 
 function RootLayoutNav() {
-  const { mode } = useSelector((state: RootState) => state.theme);
-  const systemColorScheme = useColorScheme();
-  const colorScheme = mode === 'system' ? systemColorScheme : mode;
-
+  const colorScheme = useColorScheme();
   const { isAuthenticated } = useSelector((state: RootState) => state.auth);
   const segments = useSegments();
   const router = useRouter();

@@ -1,5 +1,6 @@
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { useThemeColor } from '@/hooks/use-theme-color';
 import axios from 'axios';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
@@ -16,6 +17,8 @@ export default function DetailsScreen() {
     const favourites = useSelector((state: RootState) => state.favourites.items);
     const isFavourite = favourites.some((item) => item.key === `/works/${id}`);
 
+    const iconColor = useThemeColor({}, 'icon');
+
     useEffect(() => {
         const fetchDetails = async () => {
             try {
@@ -27,8 +30,6 @@ export default function DetailsScreen() {
                     title: data.title,
                     description: typeof data.description === 'string' ? data.description : data.description?.value,
                     cover_i: data.covers ? data.covers[0] : undefined,
-                    // Author name is not directly in works endpoint usually, but for simplicity we might skip or fetch separately.
-                    // For this assignment, we'll focus on what we have.
                 };
                 setBook(bookData);
             } catch (error) {
@@ -55,7 +56,7 @@ export default function DetailsScreen() {
     if (loading) {
         return (
             <ThemedView style={styles.center}>
-                <ActivityIndicator size="large" color="#0a7ea4" />
+                <ActivityIndicator size="large" color={iconColor} />
             </ThemedView>
         );
     }
@@ -71,31 +72,33 @@ export default function DetailsScreen() {
     return (
         <>
             <Stack.Screen options={{ title: book.title }} />
-            <ScrollView style={styles.container}>
-                {book.cover_i ? (
-                    <Image
-                        source={{ uri: `https://covers.openlibrary.org/b/id/${book.cover_i}-L.jpg` }}
-                        style={styles.cover}
-                    />
-                ) : (
-                    <View style={[styles.cover, styles.placeholderCover]}>
-                        <ThemedText>No Image</ThemedText>
-                    </View>
-                )}
-                <ThemedView style={styles.content}>
-                    <ThemedText type="title" style={styles.title}>{book.title}</ThemedText>
-                    {book.description && (
-                        <ThemedText style={styles.description}>{book.description}</ThemedText>
-                    )}
-                    <View style={styles.buttonContainer}>
-                        <Button
-                            title={isFavourite ? "Remove from Favourites" : "Add to Favourites"}
-                            onPress={toggleFavourite}
-                            color={isFavourite ? "#d9534f" : "#0a7ea4"}
+            <ThemedView style={styles.container}>
+                <ScrollView>
+                    {book.cover_i ? (
+                        <Image
+                            source={{ uri: `https://covers.openlibrary.org/b/id/${book.cover_i}-L.jpg` }}
+                            style={styles.cover}
                         />
+                    ) : (
+                        <View style={[styles.cover, styles.placeholderCover, { backgroundColor: iconColor }]}>
+                            <ThemedText>No Image</ThemedText>
+                        </View>
+                    )}
+                    <View style={styles.content}>
+                        <ThemedText type="title" style={styles.title}>{book.title}</ThemedText>
+                        {book.description && (
+                            <ThemedText style={styles.description}>{book.description}</ThemedText>
+                        )}
+                        <View style={styles.buttonContainer}>
+                            <Button
+                                title={isFavourite ? "Remove from Favourites" : "Add to Favourites"}
+                                onPress={toggleFavourite}
+                                color={isFavourite ? "#d9534f" : "#0a7ea4"}
+                            />
+                        </View>
                     </View>
-                </ThemedView>
-            </ScrollView>
+                </ScrollView>
+            </ThemedView>
         </>
     );
 }
@@ -103,7 +106,6 @@ export default function DetailsScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#fff',
     },
     center: {
         flex: 1,
@@ -114,7 +116,7 @@ const styles = StyleSheet.create({
         width: '100%',
         height: 300,
         resizeMode: 'contain',
-        backgroundColor: '#f0f0f0',
+        backgroundColor: '#f0f0f0', // This might need theming too if transparent images
     },
     placeholderCover: {
         justifyContent: 'center',

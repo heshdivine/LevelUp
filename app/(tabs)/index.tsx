@@ -1,5 +1,6 @@
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { useThemeColor } from '@/hooks/use-theme-color';
 import axios from 'axios';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
@@ -18,6 +19,10 @@ export default function HomeScreen() {
   const [loading, setLoading] = useState(true);
   const router = useRouter();
 
+  const cardBackgroundColor = useThemeColor({}, 'background');
+  const textColor = useThemeColor({}, 'text');
+  const iconColor = useThemeColor({}, 'icon');
+
   useEffect(() => {
     const fetchBooks = async () => {
       try {
@@ -35,7 +40,7 @@ export default function HomeScreen() {
 
   const renderItem = ({ item }: { item: Book }) => (
     <TouchableOpacity
-      style={styles.card}
+      style={[styles.card, { backgroundColor: cardBackgroundColor, borderColor: iconColor, borderWidth: 0.5 }]}
       onPress={() => router.push(`/details/${item.key.replace('/works/', '')}`)}
     >
       {item.cover_i ? (
@@ -44,7 +49,7 @@ export default function HomeScreen() {
           style={styles.cover}
         />
       ) : (
-        <View style={[styles.cover, styles.placeholderCover]}>
+        <View style={[styles.cover, styles.placeholderCover, { backgroundColor: iconColor }]}>
           <ThemedText>No Image</ThemedText>
         </View>
       )}
@@ -92,7 +97,6 @@ const styles = StyleSheet.create({
   },
   card: {
     flexDirection: 'row',
-    backgroundColor: '#fff', // Should be themed
     marginBottom: 16,
     borderRadius: 8,
     overflow: 'hidden',
@@ -108,7 +112,6 @@ const styles = StyleSheet.create({
     resizeMode: 'cover',
   },
   placeholderCover: {
-    backgroundColor: '#ccc',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -120,11 +123,9 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 16,
     marginBottom: 4,
-    color: '#000',
   },
   author: {
     fontSize: 14,
-    color: '#666',
     marginBottom: 4,
   },
   year: {
